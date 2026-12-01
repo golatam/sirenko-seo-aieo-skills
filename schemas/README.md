@@ -8,6 +8,7 @@ JSON Schema (draft 2020-12) для файлов, которые навыки п�
 | `brief.schema.json` | `seo-content-operations` | `step: "brief"` |
 | `article.schema.json` | `seo-content-operations` | `step: "article"` |
 | `qa.schema.json` | `claim-verification` (`kind: "claim"`); проверки по чеклисту статьи — `kind: "llm"` | проверка статьи |
+| `advisor.schema.json` | `seo-reporting-monitoring` | `step: "advisor"` — недельный разбор сайта |
 
 ## Как запускать
 

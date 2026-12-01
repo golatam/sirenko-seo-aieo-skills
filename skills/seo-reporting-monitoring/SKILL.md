@@ -47,6 +47,10 @@ metadata:
 - Нельзя присвоить органике `Unassigned` или AI весь Direct; referrer — неполное наблюдение.
 - «Внедрено» ≠ «проиндексировано» ≠ «выросло». При недостатке наблюдений итог эксперимента — inconclusive.
 
+## Service mode
+- **Recognize:** the working folder has `service.json` with `mode: "service"`, `step: "advisor"`, `inputs` and one `output`. Without it, work interactively as above.
+- **Behavior:** ask nothing in chat, no external calls; facts only from the input files. Follow [weekly advisor review](references/service-mode-advisor.md); the contract is `schemas/advisor.schema.json`.
+
 ## Verification
 - Источники реально запрошены, даты/охват/полнота проверены или блокер явно назван.
 - Метрики вычислены из сохранённых данных, сравниваются одинаковые группы и полные периоды.

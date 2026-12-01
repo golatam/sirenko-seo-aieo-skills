@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/golatam/sirenko-seo-aieo-skills/schemas/advisor.schema.json",
+  "title": "SEO advisor weekly review",
+  "description": "Недельный разбор сайта главным SEO-специалистом: краткий вывод, до 3 приоритетов из уже открытых рекомендаций и до 3 дополнительных рекомендаций. Факты и числа — только из входных файлов.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["summary", "priorities", "extra"],
+  "properties": {
+    "summary": { "type": "string", "minLength": 1, "maxLength": 1200, "description": "2–4 предложения простым русским: что происходит с сайтом и что важнее всего" },
+    "priorities": {
+      "type": "array",
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["key", "why"],
+        "properties": {
+          "key": { "type": "string", "minLength": 1, "description": "dedupe_key открытой рекомендации из in/recommendations.json" },
+          "why": { "type": "string", "minLength": 1, "maxLength": 300, "description": "одна фраза: почему именно сейчас" }
+        }
+      }
+    },
+    "extra": {
+      "type": "array",
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["slug", "title", "evidence", "severity"],
+        "properties": {
+          "slug": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "maxLength": 60, "description": "стабильный короткий идентификатор; ключ дедупликации будет llm:<slug>" },
+          "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+          "evidence": { "type": "string", "minLength": 1, "maxLength": 300, "description": "одна строка: на какие данные из входных файлов опирается" },
+          "severity": { "enum": ["high", "medium", "low"] },
+          "action_id": { "type": "string", "description": "id из in/actions.json; нет подходящего — поле не указывать" }
+        }
+      }
+    },
+    "reasons": { "type": "array", "items": { "type": "string" }, "description": "чего не хватило во входных данных" }
+  }
+}
