@@ -26,6 +26,22 @@
   "if": { "required": ["topics"], "properties": { "topics": { "maxItems": 0 } } },
   "then": { "required": ["reasons"], "properties": { "reasons": { "minItems": 1 } } },
   "$defs": {
+    "keyword": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["phrase", "intent", "source"],
+      "properties": {
+        "phrase": { "type": "string", "minLength": 1 },
+        "volume": { "type": ["integer", "null"], "minimum": 0, "description": "Месячная частотность из in/keyword-metrics.json или in/clusters.json; нет данных — null или без поля." },
+        "difficulty": { "type": ["integer", "null"], "minimum": 0, "maximum": 100 },
+        "cpc": { "type": ["number", "null"], "minimum": 0 },
+        "intent": { "enum": ["informational", "commercial", "transactional", "navigational", "mixed"], "description": "mixed — выдача смешанная (из clusters.json)." },
+        "source": { "enum": ["gsc", "yandex", "sitemap", "serp", "metrics", "ai", "other"], "description": "Откуда фраза: выгрузка, кластер выдачи (serp), метрики (metrics) либо предложена агентом (ai)." },
+        "market": { "type": ["string", "null"], "description": "Рынок в виде engine|country|region|lang|device, как в in/keyword-metrics.json; без поля — рынок по умолчанию." },
+        "current_url": { "type": ["string", "null"], "description": "Страница сайта, на которой фраза уже ранжируется (из данных сервиса)." },
+        "current_position": { "type": ["integer", "null"], "minimum": 1 }
+      }
+    },
     "topic": {
       "type": "object",
       "additionalProperties": false,
@@ -33,7 +49,14 @@
       "properties": {
         "title": { "type": "string", "minLength": 1 },
         "slug_hint": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
-        "keywords": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+        "keywords": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Ключи темы. Допустимы оба формата: строка (старый) и объект с метриками (новый); можно смешивать. Метрики — только из входных файлов сервиса, выдумывать запрещено: нет данных — поле опустить или null.",
+          "items": { "oneOf": [{ "type": "string", "minLength": 1 }, { "$ref": "#/$defs/keyword" }] }
+        },
+        "action": { "enum": ["new_page", "update_page", "merge"], "description": "new_page — писать новую страницу; update_page — страница уже есть (ключ ранжируется на ней), править её; merge — тема дублирует другую, объединить. Нет поля — как new_page (старый вывод)." },
+        "target_url": { "type": "string", "minLength": 1, "description": "Для update_page и merge: адрес страницы своего сайта, которую правим или с которой объединяем; только из входных файлов (clusters.json, keyword-metrics.json, gsc.json, sitemap.json)." },
         "score": { "type": "integer", "minimum": 0, "maximum": 100 },
         "reasons": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
         "hub": { "type": "string", "minLength": 1, "description": "Кластер/хаб, к которому относится тема." },
